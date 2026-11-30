@@ -315,3 +315,4 @@ export const syncLog = pgTable("sync_log", {
     .defaultNow()
     .notNull(),
 });
+export * from "./auth-schema";

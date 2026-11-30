@@ -4,7 +4,6 @@ import { matches, predictions, slips, slipLegs } from "./schema";
 import { FIXTURES, TEAMS, buildStats } from "@/lib/teams";
 import { predictMarkets, runModel } from "@/lib/engine";
 import { buildAnalysis, buildFactors } from "@/lib/narrative";
-import { ignoreListAnonymousStackFramesIfSandwiched } from "next/dist/next-devtools/server/shared";
 
 async function main() {
   console.log("→ Clearing previous curated board…");
@@ -183,4 +182,3 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
- 

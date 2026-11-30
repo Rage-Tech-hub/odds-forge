@@ -93,7 +93,7 @@ export function probsFromLambdas(lh: number, la: number): OutcomeProbs {
       const gg = h > 0 && a > 0;
       if (h > a) homeWin += p;
       else if (h === a) draw += p;
-      else awayWin += p; 
+      else awayWin += p;
       if (tot >= 1) over05 += p;
       if (tot >= 2) over15 += p;
       if (tot >= 3) over25 += p;

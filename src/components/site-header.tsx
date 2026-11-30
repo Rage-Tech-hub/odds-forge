@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { RefreshCw, Ticket } from "lucide-react";
 import { SPORTY_REGIONS, type SportyRegionCode } from "@/lib/format";
 import { safeFetchJson } from "@/lib/safe-fetch";
+import { authClient } from "@/lib/auth-client";
 import { useSlip } from "./slip-store";
 
 type Feed = {
@@ -36,6 +37,12 @@ export default function SiteHeader() {
   const [syncing, setSyncing] = useState(false);
   const lastSeenSync = useRef<string | null>(null);
   const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+
+  async function signOut() {
+    await authClient.signOut();
+    router.refresh();
+  }
 
   const loadStatus = useCallback(
     async (refreshPageIfNewer = false) => {
@@ -97,24 +104,37 @@ export default function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-line bg-ink/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-white"
+          aria-label="Oddsforge home"
+          className="flex items-center gap-2.5 text-white"
         >
-          <span className="h-2 w-2 rounded-full bg-volt" />
-          Oddsforge
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-volt text-ink">
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true">
+              <path
+                d="M4 18 10 6l4 8 2-4 4 8"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+          <span className="text-[15px] font-semibold tracking-[0.16em]">
+            ODDS<span className="text-volt">FORGE</span>
+          </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm text-mute md:flex">
-          <Link href="/#specials" className="transition-colors hover:text-white">
+        <nav className="hidden items-center gap-1 text-sm text-mute md:flex">
+          <Link href="/#specials" className="rounded-lg px-3 py-2 transition-colors hover:bg-panel hover:text-white">
             Today&apos;s Picks
           </Link>
-          <Link href="/#board" className="transition-colors hover:text-white">
+          <Link href="/#board" className="rounded-lg px-3 py-2 transition-colors hover:bg-panel hover:text-white">
             Matches
           </Link>
-          <Link href="/performance" className="transition-colors hover:text-white">
+          <Link href="/performance" className="rounded-lg px-3 py-2 transition-colors hover:bg-panel hover:text-white">
             Results
           </Link>
         </nav>
@@ -129,7 +149,7 @@ export default function SiteHeader() {
             }}
             aria-label="Your SportyBet country"
             title="Select your SportyBet country so booking codes load in your app"
-            className="rounded-lg border border-line bg-panel px-2 py-1.5 text-xs text-body outline-none transition-colors hover:border-line2 focus:border-line2"
+            className="h-10 rounded-lg border border-line bg-panel px-3 text-xs text-body outline-none transition-colors hover:border-line2 focus:border-volt/50"
           >
             {Object.values(SPORTY_REGIONS).map((r) => (
               <option key={r.code} value={r.code}>
@@ -146,7 +166,7 @@ export default function SiteHeader() {
                 ? `Auto-updates daily & every ${feed.refreshIntervalMin ?? 15} min · ${feed.liveCount} matches · ${(feed.totalResearchedMarkets ?? 0).toLocaleString()} markets — tap to update now`
                 : "Auto-updates every day — tap to refresh now"
             }
-            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-mute transition-colors hover:bg-panel hover:text-white"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs text-mute transition-colors hover:bg-panel hover:text-white"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
             <span className="hidden lg:inline tabular">
@@ -156,7 +176,7 @@ export default function SiteHeader() {
 
           <button
             onClick={requestOpen}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors tabular ${
+            className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors tabular ${
               legs.length > 0
                 ? "bg-volt text-ink hover:bg-volt-dim"
                 : "border border-line bg-panel text-body hover:border-line2"
@@ -170,6 +190,28 @@ export default function SiteHeader() {
               </span>
             )}
           </button>
+
+          {!isPending &&
+            (session?.user ? (
+              <div className="flex items-center gap-1.5">
+                <span className="hidden text-xs text-mute lg:inline">
+                  {session.user.name}
+                </span>
+                <button
+                  onClick={signOut}
+                  className="inline-flex h-10 items-center rounded-lg px-2.5 text-xs text-mute transition-colors hover:bg-panel hover:text-white"
+                >
+                  Log out
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex h-10 items-center rounded-lg border border-line bg-panel px-3.5 text-xs font-semibold text-body transition-colors hover:border-line2"
+              >
+                Log in
+              </Link>
+            ))}
         </div>
       </div>
     </header>

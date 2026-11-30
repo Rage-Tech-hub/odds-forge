@@ -65,7 +65,7 @@ export default function DailySpecials({
   return (
     <section id="specials" className="scroll-mt-20">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold tracking-tight text-white">
+        <h2 className="text-[17px] font-semibold tracking-tight text-white">
           Ready-made slips for today
         </h2>
         <span className="text-xs text-mute">
@@ -74,7 +74,7 @@ export default function DailySpecials({
       </div>
 
       <div className="grid gap-3 md:grid-cols-3">
-        {specials.map((s) => {
+        {specials.map((s, i) => {
           const loc =
             localized[s.kind]?.region === region ? localized[s.kind] : null;
           const code = loc ? loc.code : s.headlineCode;
@@ -85,7 +85,16 @@ export default function DailySpecials({
           const needsCountryConvert = codeRegion !== region;
 
           return (
-            <article key={s.kind} className="panel flex flex-col p-5">
+            <article
+              key={s.kind}
+              className="panel group relative flex flex-col overflow-hidden p-5 transition-colors hover:border-volt/30"
+            >
+              {i === 0 && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-volt to-transparent"
+                />
+              )}
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="text-[15px] font-semibold text-white">
@@ -96,7 +105,7 @@ export default function DailySpecials({
                   </p>
                 </div>
                 <div className="text-right tabular">
-                  <div className="font-mono text-lg font-semibold text-white">
+                  <div className="font-mono text-2xl font-semibold text-volt">
                     {s.combinedOdds.toFixed(2)}
                   </div>
                   <div className="text-[11px] text-mute">
