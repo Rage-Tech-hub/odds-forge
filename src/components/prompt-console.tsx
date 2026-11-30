@@ -10,6 +10,7 @@ import {
   ExternalLink,
   LoaderCircle,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import type { LegDTO, SlipDTO } from "@/lib/types";
 import {
@@ -216,7 +217,20 @@ export default function PromptConsole() {
 
   return (
     <section id="console" className="scroll-mt-20">
-      <div className="panel p-4 sm:p-6">
+      <div className="panel relative overflow-hidden p-4 sm:p-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-volt/10 blur-3xl"
+        />
+        <div className="relative mb-3 flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-volt/15">
+            <Sparkles className="h-3.5 w-3.5 text-volt" />
+          </span>
+          <h2 className="text-sm font-semibold text-white">Build a slip</h2>
+          <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] text-mute">
+            AI research
+          </span>
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -230,12 +244,12 @@ export default function PromptConsole() {
             placeholder='Ask anything — e.g. "safe 5 odds across all markets", "corners over", or "research Lakers"'
             maxLength={500}
             aria-label="Describe the bet or match research you want"
-            className="min-w-0 flex-1 rounded-xl border border-line bg-ink px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-mute focus:border-line2"
+            className="relative min-w-0 flex-1 rounded-xl border border-line bg-ink px-4 py-3.5 text-sm text-white outline-none transition-colors placeholder:text-mute focus:border-volt/50 focus:ring-2 focus:ring-volt/20"
           />
           <button
             type="submit"
             disabled={busy || prompt.trim().length < 2}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-volt px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-volt-dim disabled:cursor-not-allowed disabled:opacity-40"
+            className="relative inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-volt px-5 py-3.5 text-sm font-semibold text-ink transition-colors hover:bg-volt-dim disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? (
               <>
@@ -262,7 +276,7 @@ export default function PromptConsole() {
                 setPrompt(ex.prompt);
                 runPrompt(ex.prompt);
               }}
-              className="rounded-lg border border-line bg-panel2 px-2.5 py-1 text-xs text-mute transition-colors hover:border-line2 hover:text-white"
+              className="rounded-full border border-line bg-ink/60 px-3 py-1 text-xs text-mute transition-colors hover:border-volt/40 hover:text-white"
             >
               {ex.label}
             </button>

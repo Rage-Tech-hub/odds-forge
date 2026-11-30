@@ -15,6 +15,7 @@ import {
   regionFromCurrency,
   SPORTY_REGIONS,
 } from "@/lib/format";
+import { requireUser } from "@/lib/require-user";
 
 type SlipRequest = {
   legs?: LegInput[];
@@ -28,6 +29,9 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
+  const gate = await requireUser();
+  if (!gate.ok) return gate.response;
+
   try {
     const body = (await req.json().catch(() => null)) as SlipRequest | null;
     if (!body) {

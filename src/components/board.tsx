@@ -186,7 +186,7 @@ export default function Board({ matches }: { matches: MatchDTO[] }) {
   return (
     <section id="board" className="scroll-mt-20">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold tracking-tight text-white">
+        <h2 className="text-[17px] font-semibold tracking-tight text-white">
           Today&apos;s matches
         </h2>
         <span className="text-xs text-mute">
@@ -205,9 +205,9 @@ export default function Board({ matches }: { matches: MatchDTO[] }) {
               <button
                 key={t.key}
                 onClick={() => changeSport(t.key)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-white text-ink"
+                    ? "bg-volt text-ink"
                     : "text-mute hover:bg-panel hover:text-white"
                 }`}
               >
@@ -293,7 +293,7 @@ export default function Board({ matches }: { matches: MatchDTO[] }) {
             <button
               key={opt.key}
               onClick={() => setMarketKey(opt.key)}
-              className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs transition-colors ${
+              className={`shrink-0 rounded-full border px-3 py-1 text-xs transition-colors ${
                 active
                   ? "border-volt/50 bg-volt/12 font-medium text-volt"
                   : "border-line bg-panel text-mute hover:border-line2 hover:text-white"

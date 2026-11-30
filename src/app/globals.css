@@ -12,7 +12,7 @@
   --color-line2: rgba(255, 255, 255, 0.14);
   --color-mute: #8a909d;
   --color-body: #e6e8ec;
-  --color-volt: #b8ef43;
+  --color-volt: #c4f24f;
   --color-volt-dim: #92c229;
   --color-cyanX: #6cb8f6;
   --color-gold: #e6bf5e;
@@ -54,7 +54,7 @@ body {
 .panel {
   background: var(--color-panel);
   border: 1px solid var(--color-line);
-  border-radius: 16px;
+  border-radius: 20px;
 }
 
 .panel-inner {

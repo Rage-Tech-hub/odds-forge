@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { buildSmartSlip } from "@/lib/queries";
 import type { BuilderProfile } from "@/lib/engine";
+import { requireUser } from "@/lib/require-user";
 
 export async function POST(req: Request) {
+  const gate = await requireUser();
+  if (!gate.ok) return gate.response;
+
   try {
     const body = (await req.json().catch(() => ({}))) as {
       profile?: BuilderProfile;
@@ -12,6 +16,7 @@ export async function POST(req: Request) {
       body.profile && ["SAFE", "BALANCED", "RISKY"].includes(body.profile)
         ? body.profile
         : "BALANCED";
+
     const result = await buildSmartSlip(profile, body.targetOdds);
     if (result.legs.length === 0) {
       return NextResponse.json(

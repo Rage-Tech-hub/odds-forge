@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/require-user";
 import { NextResponse } from "next/server";
 import { getBoard } from "@/lib/queries";
 import { ensureFreshBoard } from "@/lib/sync";
@@ -5,7 +6,8 @@ import { interpretPrompt, selectLegsAsync } from "@/lib/prompt-engine";
 
 export const maxDuration = 40;
 
-export async function POST(req: Request) {
+export async function POST(req: Request) {const gate = await requireUser();
+if (!gate.ok) return gate.response;
   try {
     const body = (await req.json().catch(() => ({}))) as { prompt?: string };
     const prompt = (body.prompt ?? "").trim();
