@@ -1,5 +1,7 @@
+#dependencies
 node_modules/
+.next/
 
-
+#eviroment variables and secrets
 .env
 .env.*
