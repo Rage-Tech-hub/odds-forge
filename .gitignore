@@ -1,7 +1,16 @@
-#dependencies
+# Dependencies and generated output
 node_modules/
 .next/
+out/
+build/
+.netlify/
+.vercel/
+coverage/
+*.tsbuildinfo
 
-#eviroment variables and secrets
+# Environment variables and secrets
 .env
 .env.*
+!.env.example
+
+.DS_Store

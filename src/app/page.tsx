@@ -119,7 +119,8 @@ export default async function HomePage() {
         {/* 3. Three ready-made codes */}
         <DailySpecials specials={specials} />
 
-        
+        {/* 4. Full match list */}
+        <Board matches={matches} />
       </div>
 
       <footer className="border-t border-line">
