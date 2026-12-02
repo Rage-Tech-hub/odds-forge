@@ -1,6 +1,7 @@
+// src/app/slip/[code]/page.tsx
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ExternalLink, Lock, ShieldCheck } from "lucide-react";
 import { getSlipByCode } from "@/lib/queries";
 import { readBooking } from "@/lib/sportybet";
 import { plainLegResult, plainPick, plainSlipVerdict } from "@/lib/plain";
@@ -10,6 +11,7 @@ import {
   SPORTY_REGIONS,
   sportyShareUrl,
 } from "@/lib/format";
+import { getViewer } from "@/lib/access";
 import SiteHeader from "@/components/site-header";
 import {
   CopyCodeButton,
@@ -24,6 +26,11 @@ export const metadata: Metadata = {
   title: "Booking Slip — Oddsforge",
 };
 
+// Shows the first two characters, then dots. The full code reveals the picks.
+function maskCode(code: string) {
+  return `${code.slice(0, 2)}${"•".repeat(Math.max(4, code.length - 2))}`;
+}
+
 export default async function SlipPage({
   params,
 }: {
@@ -31,73 +38,81 @@ export default async function SlipPage({
 }) {
   const { code } = await params;
   const cleanCode = code.trim().toUpperCase();
+  const viewer = await getViewer();
+  const subscribed = viewer.subscribed;
+
+  // Database lookup is safe for everyone. It only reads our own slips.
   let slip = await getSlipByCode(cleanCode);
   let liveOpenCount: number | null = null;
 
-  // Verify live status on SportyBet when this slip has a sportyCode
-  if (slip?.sportyCode) {
-    const reg = normalizeRegion(slip.sportyRegion);
-    const live = await readBooking(slip.sportyCode, reg).catch(() => null);
-    if (live) {
-      liveOpenCount = live.legs.filter((l) => l.liveStatus === "OPEN").length;
-      const byEv = new Map(live.legs.map((l) => [l.eventId, l]));
-      slip = {
-        ...slip,
-        sportyUrl: sportyShareUrl(reg, slip.sportyCode),
-        legs: slip.legs.map((l) => {
-          const lv = l.sourceMeta?.eventId
-            ? byEv.get(l.sourceMeta.eventId)
-            : undefined;
-          return lv ? { ...l, liveStatus: lv.liveStatus } : l;
-        }),
-      };
-    }
-  } else if (!slip && /^[A-Z0-9]{4,12}$/i.test(cleanCode)) {
-    try {
-      const ext = await readBooking(cleanCode, "ng");
-      if (ext) {
-        liveOpenCount = ext.legs.filter((l) => l.liveStatus === "OPEN").length;
+  // Only subscribers trigger SportyBet lookups. Guests and unpaid users never reach readBooking().
+  if (subscribed) {
+    // Verify live status on SportyBet when this slip has a sportyCode
+    if (slip?.sportyCode) {
+      const reg = normalizeRegion(slip.sportyRegion);
+      const live = await readBooking(slip.sportyCode, reg).catch(() => null);
+      if (live) {
+        liveOpenCount = live.legs.filter((l) => l.liveStatus === "OPEN").length;
+        const byEv = new Map(live.legs.map((l) => [l.eventId, l]));
         slip = {
-          id: `ext-${ext.shareCode}`,
-          code: ext.shareCode,
-          stake: 0,
-          currency: "NGN",
-          combinedOdds: ext.totalOdds,
-          potentialPayout: 0,
-          legsCount: ext.legs.length,
-          riskLabel: "SportyBet Slip",
-          builderProfile: null,
-          sportyCode: ext.shareCode,
-          sportyRegion: "ng",
-          sportyUrl: ext.shareURL,
-          sportyDeadline: ext.deadlineMs
-            ? new Date(ext.deadlineMs).toISOString()
-            : null,
-          status: "EXTERNAL",
-          createdAt: new Date().toISOString(),
-          legs: ext.legs.map((l, i) => ({
-            matchId: `ext-${i}`,
-            fixture: l.fixture,
-            league: l.league,
-            kickOff: new Date(l.kickOffMs).toISOString(),
-            market: "1X2" as const,
-            marketLabel: l.marketDesc,
-            selection: l.selection,
-            code: "—",
-            odds: l.odds,
-            confidence: 0,
-            liveStatus: l.liveStatus,
-          })),
+          ...slip,
+          sportyUrl: sportyShareUrl(reg, slip.sportyCode),
+          legs: slip.legs.map((l) => {
+            const lv = l.sourceMeta?.eventId
+              ? byEv.get(l.sourceMeta.eventId)
+              : undefined;
+            return lv ? { ...l, liveStatus: lv.liveStatus } : l;
+          }),
         };
       }
-    } catch {
-      /* fall through */
+    } else if (!slip && /^[A-Z0-9]{4,12}$/i.test(cleanCode)) {
+      try {
+        const ext = await readBooking(cleanCode, "ng");
+        if (ext) {
+          liveOpenCount = ext.legs.filter((l) => l.liveStatus === "OPEN").length;
+          slip = {
+            id: `ext-${ext.shareCode}`,
+            code: ext.shareCode,
+            stake: 0,
+            currency: "NGN",
+            combinedOdds: ext.totalOdds,
+            potentialPayout: 0,
+            legsCount: ext.legs.length,
+            riskLabel: "SportyBet Slip",
+            builderProfile: null,
+            sportyCode: ext.shareCode,
+            sportyRegion: "ng",
+            sportyUrl: ext.shareURL,
+            sportyDeadline: ext.deadlineMs
+              ? new Date(ext.deadlineMs).toISOString()
+              : null,
+            status: "EXTERNAL",
+            createdAt: new Date().toISOString(),
+            legs: ext.legs.map((l, i) => ({
+              matchId: `ext-${i}`,
+              fixture: l.fixture,
+              league: l.league,
+              kickOff: new Date(l.kickOffMs).toISOString(),
+              market: "1X2" as const,
+              marketLabel: l.marketDesc,
+              selection: l.selection,
+              code: "—",
+              odds: l.odds,
+              confidence: 0,
+              liveStatus: l.liveStatus,
+            })),
+          };
+        }
+      } catch {
+        /* fall through */
+      }
     }
   }
 
   const headline = slip ? slip.sportyCode ?? slip.code : "";
   const isSporty = !!slip?.sportyCode;
   const regCfg = SPORTY_REGIONS[normalizeRegion(slip?.sportyRegion)];
+  const maskedCode = maskCode(slip ? slip.sportyCode ?? slip.code : cleanCode);
 
   return (
     <main className="min-h-screen">
@@ -112,7 +127,41 @@ export default async function SlipPage({
           Back to matches
         </Link>
 
-        {!slip ? (
+        {!subscribed ? (
+          /* Locked view: masked code only, no picks, odds, results or SportyBet link */
+          <div className="panel mt-5 overflow-hidden">
+            <div className="border-b border-line p-6 text-center">
+              <div className="inline-flex items-center gap-1.5 text-xs text-mute">
+                <Lock className="h-3.5 w-3.5 text-gold" />
+                <span>Booking code locked</span>
+              </div>
+              <div className="mt-2 font-mono text-4xl font-semibold tracking-[0.22em] text-white sm:text-5xl">
+                {maskedCode}
+              </div>
+              {slip && (
+                <div className="mt-2 text-xs text-mute">
+                  {slip.legsCount} picks · {slip.riskLabel}
+                </div>
+              )}
+            </div>
+
+            <div className="px-6 py-8 text-center">
+              <h1 className="text-lg font-semibold text-white">
+                Subscribe to see this slip
+              </h1>
+              <p className="mt-2 text-sm text-mute">
+                The picks, odds and full booking code are for Oddsforge
+                subscribers. Start your 3-day free trial to unlock them.
+              </p>
+              <Link
+                href={viewer.signedIn ? "/pricing" : "/login"}
+                className="mt-5 inline-block rounded-xl bg-volt px-5 py-2.5 text-sm font-semibold text-ink hover:bg-volt-dim"
+              >
+                {viewer.signedIn ? "View plans" : "Log in to subscribe"}
+              </Link>
+            </div>
+          </div>
+        ) : !slip ? (
           <div className="panel mt-5 p-8 text-center">
             <h1 className="text-lg font-semibold text-white">Code not found</h1>
             <p className="mt-2 text-sm text-mute">

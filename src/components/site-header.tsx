@@ -8,6 +8,7 @@ import { SPORTY_REGIONS, type SportyRegionCode } from "@/lib/format";
 import { safeFetchJson } from "@/lib/safe-fetch";
 import { authClient } from "@/lib/auth-client";
 import { useSlip } from "./slip-store";
+import ProfileMenu from "./profile-menu";
 
 type Feed = {
   mode: "LIVE" | "FALLBACK";
@@ -38,11 +39,6 @@ export default function SiteHeader() {
   const lastSeenSync = useRef<string | null>(null);
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
-
-  async function signOut() {
-    await authClient.signOut();
-    router.refresh();
-  }
 
   const loadStatus = useCallback(
     async (refreshPageIfNewer = false) => {
@@ -137,6 +133,12 @@ export default function SiteHeader() {
           <Link href="/performance" className="rounded-lg px-3 py-2 transition-colors hover:bg-panel hover:text-white">
             Results
           </Link>
+          <Link href="/pricing" className="rounded-lg px-3 py-2 transition-colors hover:bg-panel hover:text-white">
+            Pricing
+          </Link>
+          <Link href="/risk" className="rounded-lg px-3 py-2 transition-colors hover:bg-panel hover:text-white">
+            Risk
+          </Link>
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -193,24 +195,26 @@ export default function SiteHeader() {
 
           {!isPending &&
             (session?.user ? (
-              <div className="flex items-center gap-1.5">
-                <span className="hidden text-xs text-mute lg:inline">
-                  {session.user.name}
-                </span>
-                <button
-                  onClick={signOut}
-                  className="inline-flex h-10 items-center rounded-lg px-2.5 text-xs text-mute transition-colors hover:bg-panel hover:text-white"
-                >
-                  Log out
-                </button>
-              </div>
+              <ProfileMenu
+                name={session.user.name ?? ""}
+                email={session.user.email}
+                image={session.user.image}
+              />
             ) : (
-              <Link
-                href="/login"
-                className="inline-flex h-10 items-center rounded-lg border border-line bg-panel px-3.5 text-xs font-semibold text-body transition-colors hover:border-line2"
-              >
-                Log in
-              </Link>
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href="/login"
+                  className="inline-flex h-10 items-center rounded-lg border border-line bg-panel px-3.5 text-xs font-semibold text-body transition-colors hover:border-line2"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/signup"
+                  className="inline-flex h-10 items-center rounded-lg bg-volt px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-volt-dim"
+                >
+                  Sign up
+                </Link>
+              </div>
             ))}
         </div>
       </div>
